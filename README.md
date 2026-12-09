@@ -143,6 +143,3 @@ pytest
 - [ ] Deploy the app (Render, Railway or similar)
 - [ ] Add CI with GitHub Actions to run the tests
 
-## Credits
-
-Original learning project by [Roman Bista](https://github.com/roman-bista/fastapi-learning). Setup, fixes and front-end scripts by [Yokesh S](https://github.com/yokesh-45).
