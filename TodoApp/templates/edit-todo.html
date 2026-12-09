@@ -1,0 +1,138 @@
+{% include 'layout.html' %}
+
+<div class="container">
+    <div class="card">
+
+        <div class="card-header">
+            Let's edit your todo!
+        </div>
+
+        <div class="card-body">
+            <form id="editTodoForm">
+
+                <div class="form-group">
+                    <label>Todo Title</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        value="{{todo.title}}"
+                        name="title"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea
+                        class="form-control"
+                        id="description"
+                        name="description"
+                        rows="3"
+                        required
+                    >{{todo.description}}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select
+                        class="form-control"
+                        id="priority"
+                        name="priority"
+                    >
+                        <option {% if todo.priority == 1 %} selected="selected" {% endif %}>1</option>
+                        <option {% if todo.priority == 2 %} selected="selected" {% endif %}>2</option>
+                        <option {% if todo.priority == 3 %} selected="selected" {% endif %}>3</option>
+                        <option {% if todo.priority == 4 %} selected="selected" {% endif %}>4</option>
+                        <option {% if todo.priority == 5 %} selected="selected" {% endif %}>5</option>
+                    </select>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input
+                        type="checkbox"
+                        class="form-check-input"
+                        name="complete"
+                        {% if todo.complete %} checked {% endif %}
+                    >
+                    <label class="form-check-label">
+                        Complete
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Edit your Todo
+                </button>
+                <button id="deleteButton" type="button" class="btn btn-danger">Delete</button>
+                <a href="/todos/todo-page" class="btn btn-success"> Back </a>
+
+            </form>
+        </div>
+
+    </div>
+</div>
+<script>
+function getCookie(name) {
+    const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+    return match ? match[2] : null;
+}
+
+const todoId = "{{ todo.id }}";
+
+document.getElementById("editTodoForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const token = getCookie("access_token");
+    if (!token) {
+        window.location.href = "/auth/login-page";
+        return;
+    }
+
+    const payload = {
+        title: this.title.value.trim(),
+        description: this.description.value.trim(),
+        priority: parseInt(this.priority.value),
+        complete: this.complete.checked
+    };
+
+    const response = await fetch("/todos/" + todoId, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify(payload)
+    });
+
+    if (response.ok) {
+        window.location.href = "/todos/todo-page";
+    } else if (response.status === 401) {
+        window.location.href = "/auth/login-page";
+    } else {
+        const err = await response.text();
+        alert("Could not update todo: " + err);
+    }
+});
+
+document.getElementById("deleteButton").addEventListener("click", async function () {
+    if (!confirm("Delete this todo?")) return;
+
+    const token = getCookie("access_token");
+    if (!token) {
+        window.location.href = "/auth/login-page";
+        return;
+    }
+
+    const response = await fetch("/todos/" + todoId, {
+        method: "DELETE",
+        headers: { "Authorization": "Bearer " + token }
+    });
+
+    if (response.ok) {
+        window.location.href = "/todos/todo-page";
+    } else if (response.status === 401) {
+        window.location.href = "/auth/login-page";
+    } else {
+        alert("Could not delete todo.");
+    }
+});
+</script>

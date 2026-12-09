@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+fastapienv/
+.env
+.DS_Store
+*.db
+__pycache__/
+testdb.db
+.pytest_cache/
+.venv
+.env
